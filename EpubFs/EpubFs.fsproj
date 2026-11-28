@@ -7,7 +7,7 @@
     <PackageId>EpubFs</PackageId>
     <Description>EPUB authoring library for F#.</Description>
     <Authors>kerams</Authors>
-    <Version>0.5.1</Version>
+    <Version>0.6.0</Version>
     <PackageTags>fsharp;epub;ebook</PackageTags>
     <PackageProjectUrl>https://github.com/kerams/EpubFs</PackageProjectUrl>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

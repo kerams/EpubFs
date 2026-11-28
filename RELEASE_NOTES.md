@@ -1,3 +1,6 @@
+### 0.6.0 - November 28th, 2026
+- Support the language of a content file (`Xhtml.Language`), written as `lang` on the `<html>` element of a `Structured` file
+
 ### 0.5.1 - November 12th, 2026
 - Support additional `<meta>` elements and vocabulary prefixes in the package metadata (`Metadata.Meta`, `Metadata.Prefixes`)
 - Support page progression direction (`Manifest.PageProgressionDirection`)

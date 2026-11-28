@@ -33,6 +33,33 @@ The generated document's headings and fixed entries come from `NavLabels` - pass
 
 It also contains a hidden list of [landmarks](https://www.w3.org/TR/epub-33/#sec-nav-landmarks), which reading systems use for "go to" menus: the table of contents, the start of the content (the first file with `Navigation` set), and every file (title page included) whose `Landmark` is set to a [structural semantics](https://www.w3.org/TR/epub-ssv-11/) type, such as `titlepage`, `glossary` or `appendix`, labelled with the file's `Title`.
 
+### Page language
+
+Starting from v0.6 each content file can declare the language of its content with `Language`, a [BCP 47](https://www.rfc-editor.org/info/bcp47) tag such as `"de"` or `"pt-BR"`. For a `Structured` file it is written as `lang` on the generated `<html>` element, and everything in the document that does not declare a language of its own inherits it. Reading systems use it to pick the dictionary for a looked-up word, the voice for read-aloud, the hyphenation rules and the font for the script. `None` writes no language, and a `Raw` file declares its own.
+
+This matters most in a book that mixes languages, such as a bilingual or annotated edition: declare the main language once per page and mark only the passages in the other language.
+
+```fsharp
+let chapter = {
+    FileName = "chapter1.xhtml"
+    Title = "Erstes Kapitel"
+    // Every word of the page is German...
+    Language = Some "de"
+    Input = Structured [
+        p [] [
+            str "Als Gregor Samsa eines Morgens "
+            // ...except where an element says otherwise
+            span [ attr "lang" "en" ] [ str "(one morning)" ]
+        ]
+    ]
+    Navigation = Some Linear
+    Smil = None
+    Landmark = None
+}
+```
+
+The resulting page starts with `<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="de">`.
+
 ### Page progression direction
 
 Set the manifest's `PageProgressionDirection` to `Some Rtl` for books whose pages turn right to left (Arabic, Hebrew, vertical Japanese...). `None` leaves it up to the reading system.
@@ -123,6 +150,8 @@ let titlePage = {
     Smil = None
     // Listed in the landmarks of the generated navigation document
     Landmark = Some "titlepage"
+    // Written on the page's <html> element
+    Language = Some "grc"
 }
 
 // We already have a pre-built XHTML of the first content document, so pass it as a stream
@@ -139,6 +168,8 @@ let chapter1 = {
     // Setting navigation to `Some` so that this document appears in the table of contents
     Navigation = Some Linear
     Landmark = None
+    // A raw page declares its language itself
+    Language = None
     // Associate a SMIL file for audio synchronization
     // Notice references to div IDs of the chapter file above, and audio references to the file added in the manifest below
     Smil = Some {

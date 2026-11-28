@@ -216,10 +216,17 @@ module internal Internal =
         ]
         |> RenderView.AsBytes.xmlNodes
 
-    let renderXhtmlFromBody cssFiles title' body' =
+    let renderXhtmlFromBody cssFiles language title' body' =
         [
             xhtmlDoctype
-            html [ attr "xmlns" "http://www.w3.org/1999/xhtml"; attr "xmlns:epub" "http://www.idpf.org/2007/ops" ] [
+            html [
+                attr "xmlns" "http://www.w3.org/1999/xhtml"
+                attr "xmlns:epub" "http://www.idpf.org/2007/ops"
+
+                match language with
+                | Some l -> attr "lang" l
+                | None -> ()
+            ] [
                 head [] [
                     title [] [ str title' ]
 
@@ -267,7 +274,7 @@ module Write =
                 match x.Input with
                 | ContentInput.Raw s -> writeEntryStream archive CompressionLevel.Optimal name s
                 | ContentInput.Structured body ->
-                    renderXhtmlFromBody manifest.CssFiles x.Title (Seq.toList body)
+                    renderXhtmlFromBody manifest.CssFiles x.Language x.Title (Seq.toList body)
                     |> writeEntryBytes archive CompressionLevel.Optimal name
 
             match x.Smil with
